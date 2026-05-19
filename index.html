@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>V11 POLYMORPHIC</title>
+    <style>
+        :root {
+            --bg: #050505;
+            --panel: #111111;
+            --accent: #ff0050;
+            --cyan: #00f2ea;
+            --text: #ffffff;
+            --border: #222;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0; padding: 10px;
+            display: flex; justify-content: center;
+        }
+
+        .wrapper { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 10px; }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            position: relative;
+        }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .header h1 { font-size: 14px; font-weight: 900; margin: 0; color: var(--accent); letter-spacing: 1px; }
+        
+        textarea {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            padding: 12px;
+            font-size: 16px;
+            resize: none;
+            outline: none;
+            min-height: 100px;
+        }
+
+        .output-box {
+            background: #000;
+            border: 1px solid var(--cyan);
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 60px;
+            word-break: break-all;
+            font-size: 16px;
+            color: #fff;
+            margin-top: 10px;
+        }
+
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        
+        .btn {
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-gen {
+            background: linear-gradient(90deg, var(--accent), var(--cyan));
+            color: #fff;
+            grid-column: span 2;
+        }
+
+        .btn-gen:active { transform: scale(0.98); }
+
+        .tag { font-size: 9px; background: #222; padding: 2px 6px; border-radius: 4px; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="card">
+        <div class="header">
+            <h1>V11 ABSOLUTE ZERO</h1>
+            <span class="tag">POLYMORPHIC ENGINE</span>
+        </div>
+        <textarea id="input" placeholder="Type hot phrase..."></textarea>
+    </div>
+
+    <div class="card">
+        <div class="output-box" id="output">Waiting...</div>
+        <div class="controls">
+            <button class="btn btn-gen" id="copy-btn">RE-HASH & COPY</button>
+        </div>
+        <div style="font-size: 9px; color: #444; margin-top: 10px; text-align: center;">
+            Note: Every copy generates a unique Unicode sequence.
+        </div>
+    </div>
+</div>
+
+<script>
+    // Max logic components
+    const INVISIBLES = [
+        '\u200B', // Zero width space
+        '\u200C', // Zero width non-joiner
+        '\u200D', // Zero width joiner
+        '\u2060', // Word joiner
+        '\uFEFF'  // Zero width no-break space
+    ];
+
+    const HOMOS = {
+        'a': 'а', 'e': 'е', 'i': 'і', 'o': 'о', 'p': 'р', 'c': 'с', 'y': 'у', 'x': 'х', 's': 'ѕ', 'k': 'κ'
+    };
+
+    function polymorphicBypass(text) {
+        if (!text) return "...";
+        
+        return text.split('').map(char => {
+            let output = char;
+            
+            // 1. Homoglyph Swap (Visual Normalization Bypass)
+            if (HOMOS[char.toLowerCase()] && Math.random() > 0.2) {
+                output = HOMOS[char.toLowerCase()];
+            }
+
+            // 2. Invisible Injection (Tokenization Shredding)
+            // We inject 1-3 random invisibles AFTER every single character
+            const count = Math.floor(Math.random() * 3) + 1;
+            for (let i = 0; i < count; i++) {
+                output += INVISIBLES[Math.floor(Math.random() * INVISIBLES.length)];
+            }
+
+            return output;
+        }).join('');
+    }
+
+    const copyBtn = document.getElementById('copy-btn');
+    const inputArea = document.getElementById('input');
+    const outputDiv = document.getElementById('output');
+
+    function refresh() {
+        outputDiv.textContent = polymorphicBypass(inputArea.value);
+    }
+
+    inputArea.oninput = refresh;
+
+    copyBtn.onclick = function() {
+        // Force a fresh hash on every single click
+        const freshPayload = polymorphicBypass(inputArea.value);
+        outputDiv.textContent = freshPayload;
+
+        const el = document.createElement('textarea');
+        el.value = freshPayload;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+
+        const originalText = this.textContent;
+        this.textContent = "COPIED (UNIQUE HASH)";
+        this.style.filter = "brightness(1.5)";
+        setTimeout(() => {
+            this.textContent = originalText;
+            this.style.filter = "none";
+        }, 1000);
+    };
+</script>
+
+</body>
+</html>
